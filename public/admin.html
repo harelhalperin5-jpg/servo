@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניהול · Panama</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F0E8;
+    --card: #FDFAF4;
+    --dark: #1A1A1A;
+    --gold: #C8A96E;
+    --green: #2D5016;
+    --muted: #888;
+    --border: #E8E0D0;
+    --red: #C0392B;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    font-family: 'Heebo', sans-serif;
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--dark);
+    color: white;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .admin-badge {
+    background: rgba(200,169,110,0.2);
+    color: var(--gold);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .nav-links { display: flex; gap: 18px; font-size: 13px; }
+  .nav-links a {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    padding: 6px 0;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  .tabs {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    gap: 6px;
+    position: sticky;
+    top: 60px;
+    z-index: 40;
+  }
+  .tab {
+    background: transparent;
+    border: none;
+    padding: 16px 20px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--dark);
+    border-bottom-color: var(--gold);
+  }
+
+  .container {
+    padding: 28px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* STATS CARDS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+  }
+  .stat-card-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .stat-card-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-card-value.gold { color: var(--gold); }
+  .stat-card-value.green { color: var(--green); }
+  .stat-card-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ORDERS TABLE */
+  .panel {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+  }
+  .pill {
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 18px;
+    font-size: 12px;
+    font-family: 'Heebo', sans-serif;
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .pill.active {
+    background: var(--dark);
+    color: white;
+    border-color: var(--dark);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    text-align: right;
+    padding: 12px 20px;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: #FAF6EE;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 14px 20px;
+    border-bottom: 1px solid #F5F0E8;
+    font-size: 14px;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover { background: #FAF7F0; }
+  .table-num {
+    background: var(--dark);
+    color: var(--gold);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .status-pill.new { background: #E0F2E0; color: var(--green); }
+  .status-pill.preparing { background: #FFF3CD; color: #856404; }
+  .status-pill.done { background: #E8E8E8; color: #555; }
+
+  .items-preview {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .items-preview b { color: var(--dark); font-weight: 600; }
+
+  .row-action {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--dark);
+  }
+  .row-action:hover { background: var(--bg); }
+  .row-action.primary { background: var(--green); color: white; border-color: var(--green); }
+  .row-action.warning { background: var(--gold); color: var(--dark); border-color: var(--gold); }
+
+  .empty-row { text-align: center; padding: 50px 20px; color: var(--muted); }
+
+  /* QR PANEL */
+  .qr-controls {
+    background: white;
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .qr-controls label { font-size: 13px; font-weight: 600; }
+  .qr-controls input {
+    border: 1.5px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: 'Heebo', sans-serif;
+    width: 80px;
+  }
+  .qr-controls button {
+    background: var(--dark);
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .qr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .qr-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+  .qr-card img {
+    width: 100%;
+    border-radius: 8px;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .qr-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .qr-card-url {
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+    margin-bottom: 10px;
+  }
+  .qr-card a {
+    display: inline-block;
+    background: var(--green);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    max-width: 500px;
+    width: 100%;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .modal-close {
+    background: #f5f5f5;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .modal-body { padding: 22px; }
+  .modal-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #F5F0E8;
+  }
+  .modal-row:last-child { border-bottom: none; }
+  .modal-total {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px solid var(--dark);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">PANAMA</div>
+    <div class="admin-badge">ניהול</div>
+  </div>
+  <div class="nav-links">
+    <a href="/kitchen.html">🍳 מסך מטבח</a>
+    <a href="/table/1">📱 תצוגת לקוח</a>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="orders">📋 הזמנות</button>
+  <button class="tab" data-tab="qr">📱 שולחנות & QR</button>
+</div>
+
+<div class="container">
+
+  <!-- ORDERS TAB -->
+  <div id="tab-orders">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-label">הזמנות היום</div>
+        <div class="stat-card-value" id="sToday">0</div>
+        <div class="stat-card-sub">סה"כ היום</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">הכנסות היום</div>
+        <div class="stat-card-value gold" id="sRevenue">₪0</div>
+        <div class="stat-card-sub">לפני הוצאות</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">בהמתנה</div>
+        <div class="stat-card-value green" id="sPending">0</div>
+        <div class="stat-card-sub">דורש טיפול</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">בהכנה</div>
+        <div class="stat-card-value" id="sPrep">0</div>
+        <div class="stat-card-sub">במטבח עכשיו</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">כל ההזמנות</div>
+        <div class="filter-pills">
+          <button class="pill active" data-status="all">הכל</button>
+          <button class="pill" data-status="new">חדש</button>
+          <button class="pill" data-status="preparing">בהכנה</button>
+          <button class="pill" data-status="done">הושלמו</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>שולחן</th>
+            <th>פריטים</th>
+            <th>סה"כ</th>
+            <th>סטטוס</th>
+            <th>זמן</th>
+            <th>פעולות</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody">
+          <tr><td colspan="6" class="empty-row">טוען...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- QR TAB -->
+  <div id="tab-qr" style="display:none;">
+    <div class="qr-controls">
+      <label>מספר שולחנות:</label>
+      <input type="number" id="tableCount" value="10" min="1" max="50" />
+      <button onclick="renderQRs()">צור קודי QR</button>
+      <div style="color:var(--muted);font-size:12px;margin-right:auto;">לחיצה על QR פותחת את העמוד · ניתן להוריד תמונה</div>
+    </div>
+    <div class="qr-grid" id="qrGrid"></div>
+  </div>
+</div>
+
+<!-- ORDER DETAILS MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">פרטי הזמנה</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  let orders = [];
+  let statusFilter = 'all';
+
+  async function loadOrders() {
+    const res = await fetch('/api/orders');
+    orders = await res.json();
+    render();
+  }
+
+  async function loadStats() {
+    const res = await fetch('/api/stats');
+    const s = await res.json();
+    document.getElementById('sToday').textContent = s.today_orders;
+    document.getElementById('sRevenue').textContent = '₪' + Math.round(s.today_revenue);
+    document.getElementById('sPending').textContent = s.pending;
+    document.getElementById('sPrep').textContent = s.preparing;
+  }
+
+  function render() {
+    const body = document.getElementById('ordersBody');
+    let filtered = orders;
+    if (statusFilter !== 'all') filtered = orders.filter(o => o.status === statusFilter);
+
+    if (filtered.length === 0) {
+      body.innerHTML = '<tr><td colspan="6" class="empty-row">אין הזמנות להצגה</td></tr>';
+      return;
+    }
+
+    body.innerHTML = filtered.map(o => {
+      const itemNames = o.items.slice(0, 2).map(i => i.name).join(', ');
+      const more = o.items.length > 2 ? ` <b>+${o.items.length - 2}</b>` : '';
+      const time = new Date(o.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      const date = new Date(o.created_at).toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' });
+
+      const statusText = { new: 'חדש', preparing: 'בהכנה', done: 'הושלם' }[o.status];
+
+      let nextAction = '';
+      if (o.status === 'new') nextAction = `<button class="row-action warning" onclick="setStatus('${o.id}','preparing')">▶ הכנה</button>`;
+      else if (o.status === 'preparing') nextAction = `<button class="row-action primary" onclick="setStatus('${o.id}','done')">✓ הושלם</button>`;
+
+      return `
+        <tr>
+          <td><span class="table-num">${o.table_number}</span></td>
+          <td><div class="items-preview"><b>${o.items.length} פריטים</b> · ${itemNames}${more}</div></td>
+          <td><b>₪${o.total}</b></td>
+          <td><span class="status-pill ${o.status}">${statusText}</span></td>
+          <td><div style="font-size:13px;">${time}</div><div style="font-size:11px;color:var(--muted);">${date}</div></td>
+          <td>
+            <button class="row-action" onclick="viewDetails('${o.id}')">פרטים</button>
+            ${nextAction}
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function viewDetails(id) {
+    const o = orders.find(x => x.id === id);
+    if (!o) return;
+    const time = new Date(o.created_at).toLocaleString('he-IL');
+    document.getElementById('modalBody').innerHTML = `
+      <div style="color:var(--muted);font-size:13px;margin-bottom:14px;">
+        🪑 שולחן ${o.table_number} · 🕐 ${time}
+      </div>
+      ${o.items.map(it => `
+        <div class="modal-row">
+          <span>${it.name}</span>
+          <span>₪${it.price}</span>
+        </div>
+      `).join('')}
+      <div class="modal-total">
+        <span>סה"כ</span>
+        <span>₪${o.total}</span>
+      </div>`;
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  async function setStatus(id, status) {
+    await fetch(`/api/orders/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+  }
+
+  // Filter pills
+  document.querySelectorAll('.pill').forEach(p => {
+    p.onclick = () => {
+      document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      statusFilter = p.dataset.status;
+      render();
+    };
+  });
+
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(t => {
+    t.onclick = () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('tab-orders').style.display = t.dataset.tab === 'orders' ? 'block' : 'none';
+      document.getElementById('tab-qr').style.display = t.dataset.tab === 'qr' ? 'block' : 'none';
+      if (t.dataset.tab === 'qr' && !document.getElementById('qrGrid').innerHTML) renderQRs();
+    };
+  });
+
+  // QR Code Generation
+  function renderQRs() {
+    const count = parseInt(document.getElementById('tableCount').value) || 10;
+    const grid = document.getElementById('qrGrid');
+    const baseUrl = window.location.origin;
+    grid.innerHTML = '';
+    for (let i = 1; i <= count; i++) {
+      const url = `${baseUrl}/table/${i}`;
+      grid.innerHTML += `
+        <div class="qr-card">
+          <a href="${url}" target="_blank"><img src="/api/qr/${i}" alt="QR Table ${i}" /></a>
+          <div class="qr-card-title">שולחן ${i}</div>
+          <div class="qr-card-url">${url}</div>
+          <a href="/api/qr/${i}" download="panama-table-${i}-qr.png">⬇ הורד QR</a>
+        </div>`;
+    }
+  }
+
+  // SSE for real-time updates
+  function connectSSE() {
+    const sse = new EventSource('/api/orders/stream');
+    sse.onmessage = (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        if (data.type === 'new_order') {
+          orders.unshift(data);
+          render();
+          loadStats();
+        } else if (data.type === 'status_update') {
+          const idx = orders.findIndex(o => o.id === data.id);
+          if (idx > -1) orders[idx] = data;
+          render();
+          loadStats();
+        }
+      } catch(e) {}
+    };
+    sse.onerror = () => { setTimeout(connectSSE, 3000); };
+  }
+
+  loadOrders();
+  loadStats();
+  connectSSE();
+  setInterval(loadStats, 30000);
+</script>
+</body>
+</html>

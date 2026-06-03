@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מטבח · Panama</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F1419;
+    --card: #1C2128;
+    --card-new: #2D5016;
+    --card-prep: #5C4515;
+    --gold: #C8A96E;
+    --text: #ECEFF4;
+    --muted: #8B95A1;
+    --green: #4ADE80;
+    --orange: #F59E0B;
+    --red: #EF4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    background: #060A0F;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #1C2128;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .badge-kitchen {
+    background: rgba(74,222,128,0.15);
+    color: var(--green);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .stats {
+    display: flex;
+    gap: 18px;
+    font-size: 13px;
+  }
+  .stat { display: flex; flex-direction: column; align-items: center; }
+  .stat-num { font-size: 22px; font-weight: 800; line-height: 1; }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-new .stat-num { color: var(--green); }
+  .stat-prep .stat-num { color: var(--orange); }
+
+  .filter-row {
+    padding: 14px 24px;
+    display: flex;
+    gap: 10px;
+    border-bottom: 1px solid #1C2128;
+  }
+  .filter-btn {
+    background: transparent;
+    border: 1.5px solid #2A2F36;
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 24px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #1A1A1A;
+  }
+  .filter-btn .count {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 11px;
+    margin-right: 5px;
+  }
+  .filter-btn.active .count {
+    background: rgba(0,0,0,0.3);
+    color: #1A1A1A;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    padding: 20px 24px;
+  }
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    grid-column: 1 / -1;
+  }
+  .empty-icon { font-size: 64px; margin-bottom: 14px; opacity: 0.4; }
+  .empty-text { font-size: 16px; }
+
+  .order {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+    animation: drop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .order.status-new {
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px rgba(74,222,128,0.1);
+  }
+  .order.status-preparing {
+    border-color: var(--orange);
+  }
+  .order.flash {
+    animation: flash 1.2s ease 3;
+  }
+  @keyframes flash {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(74,222,128,0.1); }
+    50% { box-shadow: 0 0 0 8px rgba(74,222,128,0.4); }
+  }
+
+  .order-head {
+    background: rgba(0,0,0,0.25);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .order-table {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .order-table small { font-size: 12px; color: var(--muted); font-family: 'Heebo'; font-weight: 400; }
+  .order-time {
+    text-align: left;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .order-time b { color: var(--text); font-size: 14px; display: block; font-weight: 700; }
+  .order-time.warn b { color: var(--orange); }
+  .order-time.danger b { color: var(--red); }
+
+  .order-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+  .status-new .order-status {
+    background: rgba(74,222,128,0.2);
+    color: var(--green);
+  }
+  .status-preparing .order-status {
+    background: rgba(245,158,11,0.2);
+    color: var(--orange);
+  }
+
+  .order-items {
+    padding: 14px 16px;
+    flex: 1;
+  }
+  .order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px dashed #2A2F36;
+    font-size: 15px;
+  }
+  .order-item:last-child { border-bottom: none; }
+  .item-qty {
+    background: var(--gold);
+    color: #1A1A1A;
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-left: 10px;
+    font-size: 13px;
+  }
+  .item-name { flex: 1; padding-top: 2px; }
+  .item-price { color: var(--muted); font-size: 13px; padding-top: 2px; }
+
+  .order-foot {
+    padding: 12px 16px;
+    border-top: 1px solid #2A2F36;
+    background: rgba(0,0,0,0.15);
+    display: flex;
+    gap: 8px;
+  }
+  .order-total {
+    font-size: 13px;
+    color: var(--muted);
+    align-self: center;
+    margin-left: auto;
+  }
+  .order-total b { color: var(--text); font-size: 16px; font-weight: 800; }
+
+  .action-btn {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .action-btn:active { transform: scale(0.95); }
+  .btn-prep {
+    background: var(--orange);
+    color: #1A1A1A;
+  }
+  .btn-done {
+    background: var(--green);
+    color: #1A1A1A;
+  }
+
+  audio { display: none; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">PANAMA</div>
+    <div class="badge-kitchen"><div class="live-dot"></div>מטבח · LIVE</div>
+  </div>
+  <div class="stats">
+    <div class="stat stat-new">
+      <div class="stat-num" id="statNew">0</div>
+      <div class="stat-label">חדש</div>
+    </div>
+    <div class="stat stat-prep">
+      <div class="stat-num" id="statPrep">0</div>
+      <div class="stat-label">בהכנה</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statToday">0</div>
+      <div class="stat-label">היום</div>
+    </div>
+  </div>
+</div>
+
+<div class="filter-row">
+  <button class="filter-btn active" data-filter="active">פעיל <span class="count" id="cActive">0</span></button>
+  <button class="filter-btn" data-filter="new">חדש <span class="count" id="cNew">0</span></button>
+  <button class="filter-btn" data-filter="preparing">בהכנה <span class="count" id="cPrep">0</span></button>
+  <button class="filter-btn" data-filter="done">הושלמו <span class="count" id="cDone">0</span></button>
+</div>
+
+<div class="grid" id="grid">
+  <div class="empty">
+    <div class="empty-icon">🍳</div>
+    <div class="empty-text">אין הזמנות כרגע · מוכנים לסבב הבא</div>
+  </div>
+</div>
+
+<script>
+  let orders = [];
+  let currentFilter = 'active';
+
+  // Simple beep sound (base64 encoded)
+  const beep = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU' +
+    'RvT18AAACAfH98e317end7eXp4eXh6eHl3eHd5d3p3eXh5eXp4e3p7e3x7fXt+e397gHyAfYB+gX6CfoJ/g3+EgIWAhoCHgIeAh4CHgIeAhg=='
+  );
+  function playBeep() { try { beep.play(); } catch(e) {} }
+
+  async function loadOrders() {
+    try {
+      const res = await fetch('/api/orders');
+      orders = await res.json();
+      render();
+      updateStats();
+    } catch (e) { console.error(e); }
+  }
+
+  async function updateStatus(id, status) {
+    await fetch(`/api/orders/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+  }
+
+  function formatAgo(isoDate) {
+    const ms = Date.now() - new Date(isoDate).getTime();
+    const min = Math.floor(ms / 60000);
+    if (min < 1) return { text: 'עכשיו', cls: '' };
+    if (min < 5) return { text: `לפני ${min} דק'`, cls: '' };
+    if (min < 15) return { text: `לפני ${min} דק'`, cls: 'warn' };
+    return { text: `לפני ${min} דק'`, cls: 'danger' };
+  }
+
+  function render() {
+    const grid = document.getElementById('grid');
+    let filtered = orders;
+    if (currentFilter === 'active') {
+      filtered = orders.filter(o => o.status === 'new' || o.status === 'preparing');
+    } else {
+      filtered = orders.filter(o => o.status === currentFilter);
+    }
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">🍳</div>
+          <div class="empty-text">${currentFilter === 'done' ? 'אין הזמנות שהושלמו עדיין' : 'אין הזמנות כרגע · מוכנים לסבב הבא'}</div>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(o => {
+      const ago = formatAgo(o.created_at);
+      const isActive = o.status === 'new' || o.status === 'preparing';
+      const statusText = o.status === 'new' ? '🟢 חדש' : o.status === 'preparing' ? '🟠 בהכנה' : '✓ הושלם';
+
+      // Group items by name for qty display
+      const grouped = {};
+      o.items.forEach(it => {
+        const key = it.name;
+        if (!grouped[key]) grouped[key] = { name: it.name, qty: 0, price: it.price };
+        grouped[key].qty += (it.qty || 1);
+      });
+
+      const itemsHTML = Object.values(grouped).map(it => `
+        <div class="order-item">
+          <div class="item-qty">${it.qty}</div>
+          <div class="item-name">${it.name}</div>
+          <div class="item-price">₪${it.price * it.qty}</div>
+        </div>
+      `).join('');
+
+      let actions = '';
+      if (o.status === 'new') {
+        actions = `<button class="action-btn btn-prep" onclick="updateStatus('${o.id}', 'preparing')">▶ התחל הכנה</button>`;
+      } else if (o.status === 'preparing') {
+        actions = `<button class="action-btn btn-done" onclick="updateStatus('${o.id}', 'done')">✓ הושלם</button>`;
+      }
+
+      return `
+        <div class="order status-${o.status}" data-id="${o.id}">
+          <div class="order-head">
+            <div>
+              <div class="order-table">שולחן ${o.table_number}<small></small></div>
+              <div class="order-status">${statusText}</div>
+            </div>
+            <div class="order-time ${ago.cls}">
+              <b>${ago.text}</b>
+              <span>${new Date(o.created_at).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'})}</span>
+            </div>
+          </div>
+          <div class="order-items">${itemsHTML}</div>
+          <div class="order-foot">
+            ${actions}
+            <div class="order-total">סה"כ <b>₪${o.total}</b></div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function updateStats() {
+    const today = new Date().toISOString().split('T')[0];
+    const newCount = orders.filter(o => o.status === 'new').length;
+    const prepCount = orders.filter(o => o.status === 'preparing').length;
+    const doneCount = orders.filter(o => o.status === 'done').length;
+    const activeCount = newCount + prepCount;
+    const todayCount = orders.filter(o => o.created_at.startsWith(today)).length;
+
+    document.getElementById('statNew').textContent = newCount;
+    document.getElementById('statPrep').textContent = prepCount;
+    document.getElementById('statToday').textContent = todayCount;
+    document.getElementById('cActive').textContent = activeCount;
+    document.getElementById('cNew').textContent = newCount;
+    document.getElementById('cPrep').textContent = prepCount;
+    document.getElementById('cDone').textContent = doneCount;
+  }
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      render();
+    };
+  });
+
+  // SSE for real-time
+  function connectSSE() {
+    const sse = new EventSource('/api/orders/stream');
+    sse.onmessage = (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        if (data.type === 'new_order') {
+          orders.unshift(data);
+          playBeep();
+          render();
+          updateStats();
+          // Flash effect
+          setTimeout(() => {
+            const el = document.querySelector(`[data-id="${data.id}"]`);
+            if (el) el.classList.add('flash');
+          }, 50);
+        } else if (data.type === 'status_update') {
+          const idx = orders.findIndex(o => o.id === data.id);
+          if (idx > -1) orders[idx] = data;
+          render();
+          updateStats();
+        }
+      } catch(e) {}
+    };
+    sse.onerror = () => { setTimeout(connectSSE, 3000); };
+  }
+
+  // Refresh ago-time every 30s
+  setInterval(() => render(), 30000);
+
+  loadOrders();
+  connectSSE();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "7622c11d-a1e9-4fa0-b9d6-1e3d1d84a393",
+    "table_number": 1,
+    "items": [
+      {
+        "name": "פיצה מרגריטה",
+        "price": 79,
+        "qty": 1
+      },
+      {
+        "name": "פיצה מרגריטה",
+        "price": 79,
+        "qty": 1
+      }
+    ],
+    "total": 158,
+    "status": "new",
+    "created_at": "2026-06-03T08:13:46.555Z"
+  },
+  {
+    "id": "8e54614d-9d20-488e-9672-6db6485cc75f",
+    "table_number": 1,
+    "items": [
+      {
+        "name": "פיצה מרגריטה",
+        "price": 79,
+        "qty": 1
+      }
+    ],
+    "total": 79,
+    "status": "new",
+    "created_at": "2026-06-03T08:13:40.853Z"
+  }
+]
